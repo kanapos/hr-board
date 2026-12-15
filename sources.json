@@ -1,0 +1,52 @@
+{
+ "updated": "2026-12-15",
+ "modes": {
+  "auto": "Автоматично у звіті",
+  "account": "Через ваш кабінет роботодавця",
+  "post": "Розмістити вакансію",
+  "manual": "Лише вручну"
+ },
+ "groups": [
+  {
+   "id": "fin",
+   "title": "Бухгалтер, фінансист, економіст",
+   "status": "Зараз у звіті",
+   "keywords": "бухгалтер, головний бухгалтер, фінансовий аналітик, фінансовий менеджер, економіст, фінансовий контролер, планово-економічний",
+   "items": [
+    {"name": "Work.ua — база резюме", "url": "https://www.work.ua/resumes-kyiv-бухгалтер/", "mode": "auto", "note": "Основне відкрите джерело: тисячі резюме по Києву. Контакти — у кабінеті роботодавця."},
+    {"name": "robota.ua — база резюме", "url": "https://robota.ua/candidates", "mode": "account", "note": "Без входу резюме не показує. Можна переглядати під вашим акаунтом у браузері застосунку Claude."},
+    {"name": "Групи бухгалтерів у Facebook", "url": "https://www.facebook.com/groups/", "mode": "post", "note": "Публікуйте вакансію; пости «шукаю роботу» додавайте у звіт вручну."},
+    {"name": "LinkedIn", "url": "https://www.linkedin.com/", "mode": "manual", "note": "Пошук з фільтром Open to work; профіль — у PDF і в звіт вручну. Автоматизація заборонена правилами."}
+   ]
+  },
+  {
+   "id": "uav",
+   "title": "Інженер-конструктор БПЛА",
+   "status": "На майбутнє",
+   "keywords": "інженер-конструктор, конструктор SolidWorks / Fusion 360 / CATIA, БПЛА, композити, авіаконструктор, механік-конструктор, 3D-друк",
+   "items": [
+    {"name": "Work.ua — база резюме", "url": "https://www.work.ua/resumes-kyiv-інженер-конструктор/", "mode": "auto", "note": "Інженери-конструктори з машинобудування й авіації; оцінка за вимогами вакансії."},
+    {"name": "DOU Jobs, тег deftech", "url": "https://jobs.dou.ua/vacancies/?search=deftech", "mode": "post", "note": "Тут публікують вакансії більшість українських мілтех-компаній."},
+    {"name": "Djinni, категорія DefTech", "url": "https://djinni.co/", "mode": "account", "note": "Анонімні профілі кандидатів відкриваються в кабінеті роботодавця; там же — вакансія."},
+    {"name": "Lobby X", "url": "https://jobs.dou.ua/companies/lobby-x/vacancies/", "mode": "post", "note": "Платформа вакансій і рекрутингова агенція, яка спеціалізується зокрема на мілтеху."},
+    {"name": "Brave1 і DefTech-спільнота DOU", "url": "https://brave1.gov.ua/", "mode": "manual", "note": "Події, хакатони й спільнота оборонних розробників — місце для нетворкінгу."},
+    {"name": "Авіаційні кафедри: КПІ, НАУ, ХАІ", "url": "https://kpi.ua/", "mode": "manual", "note": "Центри кар'єри й кафедри — для молодших інженерів і стажерів."},
+    {"name": "LinkedIn", "url": "https://www.linkedin.com/", "mode": "manual", "note": "Інженери оборонних компаній часто там; лише вручну."}
+   ]
+  },
+  {
+   "id": "ardupilot",
+   "title": "Програміст / інженер ArduPilot, embedded",
+   "status": "На майбутнє",
+   "keywords": "ArduPilot, PX4, MAVLink, Mission Planner, QGroundControl, C++, Lua, embedded, STM32, Pixhawk, SITL",
+   "items": [
+    {"name": "Djinni, категорія DefTech", "url": "https://djinni.co/jobs/?keywords=ardupilot", "mode": "account", "note": "Найбільше вакансій ArduPilot в Україні; профілі кандидатів — у кабінеті роботодавця."},
+    {"name": "DOU Jobs і «Кандидати на DOU»", "url": "https://jobs.dou.ua/", "mode": "account", "note": "Вакансія з тегом deftech; база кандидатів — лише для перевірених рекрутерів компанії."},
+    {"name": "Форум ArduPilot, розділ Wanted – Jobs", "url": "https://discuss.ardupilot.org/c/general/wanted-jobs/119", "mode": "post", "note": "Розробники-ентузіасти ArduPilot; рекрутери публікують там вакансії."},
+    {"name": "Work.ua — база резюме", "url": "https://www.work.ua/resumes-kyiv-програміст/", "mode": "auto", "note": "Програмісти C++/embedded; ArduPilot у резюме трапляється рідше, ніж на Djinni."},
+    {"name": "GitHub (внески в ArduPilot)", "url": "https://github.com/ArduPilot/ardupilot/graphs/contributors", "mode": "manual", "note": "Лише перегляд вручну. GitHub забороняє використовувати дані користувачів для спаму й продажу рекрутерам."},
+    {"name": "Lobby X, CORE Team", "url": "https://jobs.dou.ua/companies/core-team/vacancies/", "mode": "post", "note": "Агенції, що закривають мілтех-ролі під ключ, якщо потрібен швидкий найм."}
+   ]
+  }
+ ]
+}

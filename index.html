@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Підбір кандидатів</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#fff,#151b21);--soft:light-dark(#f4f6f8,#1b222a);--y:#ffd84a;--yink:#101418;--ok:light-dark(#0f7a43,#5fd39a);--okbg:light-dark(#e6f5ec,#123222);--no:light-dark(#8a4b00,#ffb067);--nobg:light-dark(#fff1de,#33240f);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdeceb,#3a1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+body.locked>*:not(#gate):not(script):not(style){display:none!important}
+#gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px 16px;background:var(--y)}
+body.locked #gate{display:flex}
+.gbox{background:var(--card);color:var(--ink);border-radius:20px;padding:28px 24px;max-width:420px;width:100%;display:grid;gap:14px;box-shadow:0 10px 40px #0003}
+.gbox h1{font-size:32px}
+.gbox p{margin:0;color:var(--slate);font-size:15px}
+.gbox input[type=password]{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:12px 14px;font-size:16px;min-height:48px;width:100%}
+#gerr{color:var(--bad);font-weight:700;font-size:14px;min-height:1.2em}
+</style>
+<div id="gate"><form class="gbox" id="gform" autocomplete="on">
+ <h1>Підбір кандидатів</h1>
+ <p>Звіт захищено паролем. Дані розшифровуються лише у вашому браузері.</p>
+ <input type="text" name="username" value="hr" autocomplete="username" hidden>
+ <label for="pw" style="font-weight:700;font-size:14px">Пароль</label>
+ <input type="password" id="pw" autocomplete="current-password" required>
+ <label class="chk"><input type="checkbox" id="rem" checked> Запам'ятати на цьому пристрої</label>
+ <button class="btn" id="gbtn" type="submit">Відкрити звіт</button>
+ <span id="gerr" role="alert"></span>
+</form></div>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.hd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.hd h1{font-size:clamp(32px,5vw,52px)}
+.sub{color:var(--slate);margin:10px 0 0;font-size:15px}
+.cond{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cond span{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.key{background:var(--y);color:var(--yink);border-radius:16px;padding:18px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.key b{font-size:clamp(48px,7vw,72px);line-height:1;font-weight:800;grid-row:span 2}
+.key span{font-weight:700;font-size:17px;line-height:1.25}
+.key small{font-size:14px;opacity:.8}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);text-align:left;cursor:pointer;min-height:44px}
+.kpi:hover{border-color:var(--slate)}
+.kpi[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kpi b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13.5px;color:var(--slate)}
+@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top"><div class="wrap">
+ <div class="hd">
+  <div>
+   <h1 id="h1">Кандидати</h1>
+   <p class="sub" id="meta">Завантаження звіту…</p>
+   <div class="cond"><span>Фахівець з фінансово-економічних питань</span><span>Бухгалтер (повний цикл)</span><span>Київ, правий берег · офіс 9–18 · пн–пт</span></div>
+  </div>
+  <div class="key" id="key"><b id="kN">–</b><span id="kT">сильних кандидатів (75+)</span><small id="kS"></small></div>
+ </div>
+ <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;color:var(--slate)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+select,input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
+input[type=search]{flex:1 1 200px}
+.rng{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--slate);font-weight:600}
+.rng input{width:140px;accent-color:#101418}
+.rng output{color:var(--ink);min-width:2.2em}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#101418}
+.more{margin-top:8px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.cnt{font-size:14px;color:var(--slate);margin-left:auto}
+</style>
+<nav class="band bar" aria-label="Фільтри"><div class="wrap">
+ <div class="row">
+  <div class="seg" id="vac" role="group" aria-label="Вакансія">
+   <button data-v="all" aria-pressed="true">Обидві</button><button data-v="fin" aria-pressed="false">Фінансист</button><button data-v="buh" aria-pressed="false">Бухгалтер</button>
+  </div>
+  <select id="sort" aria-label="Сортування">
+   <option value="score">За балом</option><option value="yrs">За профільним стажем</option><option value="new">Спершу нові</option><option value="sal">За зарплатою ↑</option>
+  </select>
+  <input type="search" id="q" placeholder="Пошук: ім'я, BAS, виробництво, ПДВ…" aria-label="Пошук">
+ </div>
+ <div class="row more">
+  <label class="rng" for="min">Бал від <input type="range" id="min" min="0" max="90" step="5" value="45"><output id="minO">45</output></label>
+  <select id="st" aria-label="Статус">
+   <option value="all">Усі статуси</option><option value="none">Не опрацьовані</option><option value="call">Подзвонили</option><option value="int">Співбесіда</option><option value="offer">Оффер</option><option value="rej">Відмова</option>
+  </select>
+  <select id="per" aria-label="Коли знайдено">
+   <option value="0">За весь час</option><option value="1">Нові за добу</option><option value="3">За 3 дні</option><option value="7">За 7 днів</option>
+  </select>
+  <label class="chk"><input type="checkbox" id="norisk"> Без ризиків</label>
+  <label class="chk"><input type="checkbox" id="showrej"> Показати відмови</label>
+  <button class="btn" id="wa">Звіт у WhatsApp</button>
+  <span class="cnt" id="cnt"></span>
+ </div>
+</div></nav>
+
+<style>
+.list{display:grid;gap:12px}
+.c{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px}
+.c.done{opacity:.62}
+.sc{display:grid;gap:8px;align-content:start}
+.s{border-radius:12px;padding:8px 10px;background:var(--soft);text-align:center}
+.s b{display:block;font-size:30px;line-height:1;font-weight:800}
+.s span{font-size:13px;color:var(--slate);font-weight:600}
+.s.hi{background:var(--y);color:var(--yink)}.s.hi span{color:var(--yink);opacity:.75}
+.s.lo b{color:var(--slate)}
+.nm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.nm h3{font-size:22px}
+.nm a{font-weight:700;font-size:14px;color:var(--ink)}
+.ttl{color:var(--slate);font-size:15px;margin:2px 0 8px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:10px}
+.facts span b{font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.t{font-size:13px;border-radius:8px;padding:3px 9px;font-weight:600}
+.t.ok{background:var(--okbg);color:var(--ok)}.t.no{background:var(--nobg);color:var(--no)}.t.bad{background:var(--badbg);color:var(--bad)}
+.lab{font-size:13px;color:var(--slate);font-weight:700;margin-top:6px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.stb{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600;cursor:pointer;font-size:14px}
+.stb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{flex:1 1 220px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;min-height:40px;font-size:16px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
+.bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.bd h4{margin:0 0 6px;font-size:14px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 72px 34px;gap:8px;align-items:center;font-size:13.5px;padding:3px 0}
+.ln i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.ln i u{display:block;height:100%;background:var(--ink)}
+.ln em{font-style:normal;text-align:right;color:var(--slate);font-variant-numeric:tabular-nums}
+.exp{font-size:13.5px;color:var(--slate);margin:8px 0 0;padding-left:18px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--slate)}
+@media(max-width:640px){.c{grid-template-columns:minmax(0,1fr)}.sc{grid-template-columns:repeat(2,minmax(0,1fr))}.bd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="wrap">
+ <div class="list" id="list"><p class="empty">Завантаження кандидатів…</p></div>
+</div></main>
+
+<style>
+.srcs{border-top:1px solid var(--line)}
+.srcs h2{font-size:clamp(26px,3.4vw,36px)}
+.srcs .lead{color:var(--slate);margin:8px 0 14px;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.m{font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.m.auto{background:var(--y);color:var(--yink)}.m.account{background:var(--ink);color:var(--bg)}.m.post{background:var(--okbg);color:var(--ok)}.m.manual{background:var(--soft);color:var(--slate);box-shadow:inset 0 0 0 1px var(--line)}
+.grps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grp{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card)}
+.grp h3{font-size:20px;line-height:1.15}
+.grp .st{font-size:13px;font-weight:700;color:var(--slate);margin:4px 0 8px}
+.grp .kw{font-size:13.5px;color:var(--slate);margin:0 0 10px}
+.grp ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.grp li a{font-weight:700;color:var(--ink)}
+.grp li p{margin:3px 0 0;font-size:14px;color:var(--slate)}
+.grp li .m{margin-top:4px;display:inline-block}
+@media(max-width:900px){.grps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band srcs" id="sources" aria-labelledby="srcT"><div class="wrap">
+ <h2 id="srcT">Де шукати кандидатів</h2>
+ <p class="lead">Джерела для поточних і майбутніх вакансій. Автоматично звіт наповнюється лише з відкритих баз; LinkedIn, Facebook і GitHub забороняють автоматичний збір, тому там — лише вручну.</p>
+ <div class="legend" id="legend"></div>
+ <div class="grps" id="grps"><p class="empty">Завантаження джерел…</p></div>
+</div></section>
+
+<style>
+.foot{border-top:1px solid var(--line);background:var(--soft)}
+.foot .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14.5px}
+.foot h2{font-size:18px;margin-bottom:8px}
+.foot p{margin:0 0 8px;color:var(--slate)}
+.foot ul{margin:0;padding-left:18px;color:var(--slate)}
+#sync{font-size:13.5px;color:var(--slate);margin-top:16px}
+@media(max-width:760px){.foot .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="band foot"><div class="wrap">
+ <div class="cols">
+  <div><h2>Як рахується бал</h2><p>Обов'язкові вимоги дають до 70 балів порівну між пунктами, бажані — до 30. Пункт зараховується лише тоді, коли резюме його прямо підтверджує. Вік, стать і фото не враховуються.</p><p>75+ — сильний кандидат, 60–74 — підходить, 45–59 — резерв.</p></div>
+  <div><h2>Ризики</h2><ul><li>шукає неповну або дистанційну роботу</li><li>живе не в Києві або на лівому березі</li><li>перерва в роботі понад рік</li><li>досвід лише в банку (для фінансиста) або лише ФОП (для бухгалтера)</li></ul></div>
+  <div><h2>Джерела</h2><p id="src">Публічна база резюме Work.ua.</p><p>Телефон і пошта кандидата відкриваються за посиланням на резюме в кабінеті роботодавця.</p></div>
+ </div>
+ <p id="sync">Статуси й нотатки зберігаються лише на цьому пристрої. Щоб поділитися ними, надішліть звіт у WhatsApp. <button class="btn ghost" id="out" style="margin-left:8px">Вийти й забути пароль</button></p>
+</div></footer>
+
+<style>
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:16px;max-width:640px;width:100%;padding:20px;display:grid;gap:12px;max-height:90vh}
+.box h2{font-size:22px}
+.box textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.45 Manrope,system-ui,sans-serif;background:var(--soft);color:var(--ink);resize:vertical}
+.box .row a{font-weight:700;color:var(--ink)}
+#ok{font-size:14px;color:var(--ok);font-weight:700}
+</style>
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:15;box-shadow:0 6px 24px #0004;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{background:var(--y);color:var(--yink);border:0;border-radius:8px;padding:8px 12px;min-height:40px;font-weight:800;cursor:pointer}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Скасувати</button></div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box">
+ <h2 id="dlgT">Текст для WhatsApp</h2>
+ <textarea id="txt" aria-label="Текст звіту"></textarea>
+ <div class="row"><button class="btn" id="cp">Копіювати</button><a id="waLink" href="https://wa.me/" target="_blank" rel="noopener">Відкрити WhatsApp</a><span id="ok"></span><button class="btn ghost" id="cl" style="margin-left:auto">Закрити</button></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href = u => /^https:\/\//.test(String(u)) ? esc(u) : '#';
+const num = n => Number(n).toLocaleString('uk-UA');
+const plural = (n,a,b,c) => {const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const VAC = {fin:'Фінансист', buh:'Бухгалтер'};
+const VAC_FULL = {fin:'Фахівець з фінансово-економічних питань', buh:'Бухгалтер (повний цикл)'};
+const STAT = {call:'Подзвонили', int:'Співбесіда', offer:'Оффер', rej:'Відмова'};
+const LS = 'miltech-status';
+let data = null, f = {vac:'all', sort:'score', q:'', min:45, st:'all', per:0, norisk:false, band:'', showRej:false};
+let stat = (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } })();
+let db = null;
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(stat)); } catch (e) {} };
+
+const sc = (c, v) => c.scores[v].score;
+const best = c => sc(c,'fin') >= sc(c,'buh') ? 'fin' : 'buh';
+const shown = c => f.vac === 'all' ? sc(c, best(c)) : sc(c, f.vac);
+const vacOf = c => f.vac === 'all' ? best(c) : f.vac;
+const risks = (c, v) => [...c.risks, ...c.scores[v].flags];
+const hay = c => [c.name, c.title, c.summary, c.software, c.edu, c.cities, c.district, c.certs, ...c.exp.map(e => e.pos + ' ' + e.ind)].join(' ').toLowerCase();
+
+function list() {
+  if (!data) return [];
+  const now = Date.now(), qs = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let xs = data.candidates.filter(c => {
+    const v = vacOf(c), s = shown(c), st = stat[c.id]?.s || '';
+    if (st === 'rej' && !f.showRej && f.st !== 'rej' && f.band !== 'done') return false;
+    if (s < f.min) return false;
+    if (f.band === 'both' && !(sc(c,'fin') >= 60 && sc(c,'buh') >= 60)) return false;
+    if (f.band === 'fin' && sc(c,'fin') < 60) return false;
+    if (f.band === 'buh' && sc(c,'buh') < 60) return false;
+    if (f.band === 'done' && !st) return false;
+    if (f.st === 'none' && st) return false;
+    if (!['all','none'].includes(f.st) && st !== f.st) return false;
+    if (f.per && now - new Date(c.first_seen) > f.per * 864e5) return false;
+    if (f.norisk && risks(c, v).length) return false;
+    if (qs.length) { const h = hay(c); if (!qs.every(t => h.includes(t))) return false; }
+    return true;
+  });
+  const S = {
+    score: (a,b) => shown(b) - shown(a),
+    yrs: (a,b) => b.scores[vacOf(b)].yrs - a.scores[vacOf(a)].yrs,
+    new: (a,b) => new Date(b.first_seen) - new Date(a.first_seen) || shown(b) - shown(a),
+    sal: (a,b) => (a.salary ?? 1e9) - (b.salary ?? 1e9)
+  };
+  return xs.sort(S[f.sort]);
+}
+
+function scoreBox(c, v) {
+  const s = sc(c, v), cls = s >= 75 ? 'hi' : s < 45 ? 'lo' : '';
+  return `<div class="s ${cls}"><b>${s}</b><span>${VAC[v]}</span></div>`;
+}
+function tagsFor(c, v) {
+  const r = c.scores[v];
+  const ok = r.must.filter(m => m.v >= .5).map(m => `<span class="t ok">${esc(m.v >= 1 ? m.label : (m.note || m.label))}</span>`)
+    .concat(r.nice.filter(m => m.v >= .5).map(m => `<span class="t ok">+ ${esc(m.label)}</span>`));
+  const no = r.must.filter(m => m.v < .5).map(m => `<span class="t no">${esc(m.note || m.label)}</span>`);
+  const bad = risks(c, v).map(x => `<span class="t bad">${esc(x)}</span>`);
+  return `<div class="lab">Збіг</div><div class="tags">${ok.join('') || '<span class="t no">—</span>'}</div>`
+    + (no.length ? `<div class="lab">Бракує</div><div class="tags">${no.join('')}</div>` : '')
+    + (bad.length ? `<div class="lab">Ризики</div><div class="tags">${bad.join('')}</div>` : '');
+}
+const lines = arr => arr.map(m => `<div class="ln"><span>${esc(m.label)}</span><i><u style="width:${Math.round(m.v*100)}%"></u></i><em>${Math.round(m.v*m.w)}/${Math.round(m.w)}</em></div>`).join('');
+
+function card(c) {
+  const v = vacOf(c), st = stat[c.id] || {}, r = c.scores[v];
+  const vs = f.vac === 'all' ? [best(c), best(c) === 'fin' ? 'buh' : 'fin'] : [f.vac];
+  const area = c.district ? `${c.cities}, ${c.district}` + (c.bank === 'right' ? ' (правий берег)' : c.bank === 'left' ? ' (лівий берег)' : '') : c.cities;
+  return `<article class="c ${st.s === 'rej' ? 'done' : ''}" data-id="${esc(c.id)}">
+   <div class="sc">${vs.map(x => scoreBox(c, x)).join('')}</div>
+   <div>
+    <div class="nm"><h3>${esc(c.name)}</h3><a href="${href(c.url)}" target="_blank" rel="noopener">Резюме на ${esc(c.source)} ↗</a></div>
+    <p class="ttl">${esc(c.title)}</p>
+    <div class="facts">
+     <span><b>Стаж:</b> ≈${num(r.yrs)} ${plural(Math.round(r.yrs),'рік','роки','років')} ${v === 'fin' ? 'у фінансах' : 'бухгалтером'}</span>
+     <span><b>Освіта:</b> ${esc(c.edu)}</span>
+     <span><b>Місто:</b> ${esc(area)}</span>
+     <span><b>Формат:</b> ${esc(c.format)}</span>
+     <span><b>Зарплата:</b> ${c.salary ? num(c.salary) + ' грн' : 'не вказано'}</span>
+    </div>
+    ${f.vac === 'all' ? `<div class="lab" style="margin-top:0">Найкраще підходить: ${VAC_FULL[v]}</div>` : ''}
+    ${tagsFor(c, v)}
+    <details><summary>Розбір балу і досвід</summary>
+     <div class="bd"><div><h4>Обов'язкові · ${VAC[v]}</h4>${lines(r.must)}</div><div><h4>Бажані</h4>${lines(r.nice)}</div></div>
+     <ul class="exp">${c.exp.map(e => `<li>${esc(e.pos)} — ${esc(e.ind)}${e.yrs ? `, ${num(e.yrs)} р.` : ''}</li>`).join('')}</ul>
+     ${c.software ? `<p class="exp" style="padding:0">Програми: ${esc(c.software)}</p>` : ''}
+    </details>
+    <div class="act">
+     ${Object.entries(STAT).map(([k, t]) => `<button class="stb" data-s="${k}" aria-pressed="${st.s === k}">${t}</button>`).join('')}
+     <input class="note" data-n="1" type="text" maxlength="200" placeholder="Нотатка: коли дзвонили, що домовились" value="${esc(st.note || '')}" aria-label="Нотатка">
+     <button class="stb" data-wa="1">У WhatsApp</button>
+    </div>
+   </div></article>`;
+}
+
+function kpis() {
+  const cs = data.candidates, done = cs.filter(c => stat[c.id]?.s).length;
+  const strong = cs.filter(c => Math.max(sc(c,'fin'), sc(c,'buh')) >= 75);
+  $('kN').textContent = strong.length;
+  $('kT').textContent = plural(strong.length, 'сильний кандидат', 'сильні кандидати', 'сильних кандидатів') + ' (бал 75+)';
+  const fb = strong.filter(c => sc(c,'fin') >= 75).length, bb = strong.filter(c => sc(c,'buh') >= 75).length;
+  $('kS').textContent = `фінансист: ${fb} · бухгалтер: ${bb} · з ${cs.length} переглянутих резюме`;
+  const K = [
+    ['fin', cs.filter(c => sc(c,'fin') >= 60).length, 'підходять на фінансиста (60+)'],
+    ['buh', cs.filter(c => sc(c,'buh') >= 60).length, 'підходять на бухгалтера (60+)'],
+    ['both', cs.filter(c => sc(c,'fin') >= 60 && sc(c,'buh') >= 60).length, 'підходять на обидві'],
+    ['done', done, 'опрацьовано']
+  ];
+  $('kpis').innerHTML = K.map(([k, n, t]) => `<button class="kpi" data-k="${k}" aria-pressed="${f.band === k}"><b>${n}</b><span>${t}</span></button>`).join('');
+}
+
+function render() {
+  if (!data) return;
+  kpis();
+  const xs = list();
+  const hid = f.showRej || f.st === 'rej' || f.band === 'done' ? 0 : data.candidates.filter(c => stat[c.id]?.s === 'rej').length;
+  $('cnt').textContent = `Показано ${xs.length} з ${data.candidates.length}` + (hid ? ` · сховано відмов: ${hid}` : '');
+  $('list').innerHTML = xs.length ? xs.map(card).join('') : '<p class="empty">Нікого не знайдено. Зменште поріг балу або приберіть фільтри.</p>';
+}
+
+/* --- WhatsApp --- */
+function waOne(c, v) {
+  const r = c.scores[v];
+  const ok = r.must.filter(m => m.v >= .5).map(m => m.v >= 1 ? m.label : (m.note || m.label)).concat(r.nice.filter(m => m.v >= .5).map(m => m.label));
+  const no = r.must.filter(m => m.v < .5).map(m => m.note || m.label);
+  const rk = risks(c, v), st = stat[c.id];
+  return [`*${c.name}* — *${r.score}/100* (${VAC[v]})`,
+    `• Посада: ${c.title}`,
+    `• Стаж: ≈${num(r.yrs)} р. | Освіта: ${c.edu}`,
+    `• Місто: ${c.cities}${c.district ? ', ' + c.district : ''} | Формат: ${c.format}`,
+    c.salary ? `• Зарплата: ${num(c.salary)} грн` : '',
+    `• Збіг: ${ok.join(', ') || '—'}`,
+    no.length ? `• Бракує: ${no.join(', ')}` : '',
+    rk.length ? `• Ризики: ${rk.join('; ')}` : '',
+    st?.s ? `• Статус: ${STAT[st.s]}${st.note ? ' — ' + st.note : ''}` : '',
+    `• Резюме: ${c.url}`].filter(Boolean).join('\n');
+}
+function waReport() {
+  const xs = list(), d = new Date().toLocaleDateString('uk-UA', {day:'numeric', month:'long'});
+  const out = [`*📋 ${data.company} — кандидати, ${d}*`, data.conditions, ''];
+  for (const v of (f.vac === 'all' ? ['fin','buh'] : [f.vac])) {
+    const top = xs.filter(c => f.vac !== 'all' || best(c) === v).slice(0, 5);
+    out.push(`*🔹 ${VAC_FULL[v]}*`, `Підходять (60+): ${data.candidates.filter(c => sc(c, v) >= 60).length}`, '');
+    top.forEach((c, i) => out.push(`${i + 1}. ` + waOne(c, v), ''));
+    if (!top.length) out.push('Нікого за поточними фільтрами.', '');
+  }
+  const both = data.candidates.filter(c => sc(c,'fin') >= 60 && sc(c,'buh') >= 60);
+  if (both.length) out.push('*🔁 Підходять на обидві:*', ...both.map(c => `• ${c.name} — ${sc(c,'fin')} / ${sc(c,'buh')} — ${c.url}`));
+  return out.join('\n').trim();
+}
+function openDlg(text) {
+  $('txt').value = text; $('ok').textContent = '';
+  $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  $('dlg').classList.add('on'); $('cp').focus();
+}
+$('cp').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('txt').value); $('ok').textContent = 'Скопійовано'; }
+  catch (e) { $('txt').select(); $('ok').textContent = 'Виділено — натисніть Ctrl+C / Копіювати'; }
+});
+$('cl').addEventListener('click', () => $('dlg').classList.remove('on'));
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').classList.remove('on'); });
+$('wa').addEventListener('click', () => data && openDlg(waReport()));
+
+/* --- підказка зі скасуванням --- */
+let tt = null;
+function toast(msg, undo) {
+  $('tmsg').textContent = msg; $('toast').classList.add('on');
+  $('tundo').onclick = () => { undo(); $('toast').classList.remove('on'); };
+  clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 6000);
+}
+
+/* --- статуси --- */
+function setStatus(id, s, note) {
+  const prev = stat[id] || {};
+  const v = {s: s ?? prev.s ?? '', note: (note ?? prev.note ?? '').slice(0, 200), at: new Date().toISOString()};
+  if (!v.s && !v.note) delete stat[id]; else stat[id] = v;
+  saveLocal();
+  if (db) { const ref = db.collection('status').doc(id); (stat[id] ? ref.set({...stat[id]}) : ref.delete()).catch(() => { $('sync').textContent = 'Не вдалося синхронізувати — статус збережено на цьому пристрої.'; }); }
+}
+$('list').addEventListener('click', e => {
+  const art = e.target.closest('article'); if (!art) return;
+  const id = art.dataset.id, c = data.candidates.find(x => x.id === id);
+  const b = e.target.closest('[data-s]');
+  if (b) {
+    const prev = stat[id]?.s || '', next = prev === b.dataset.s ? '' : b.dataset.s;
+    setStatus(id, next); render();
+    if (next === 'rej' && !f.showRej) toast(`${c.name}: відмова — картку сховано`, () => { setStatus(id, prev); render(); });
+    return;
+  }
+  if (e.target.closest('[data-wa]')) openDlg(waOne(c, vacOf(c)));
+});
+$('list').addEventListener('change', e => {
+  if (!e.target.matches('[data-n]')) return;
+  const id = e.target.closest('article').dataset.id;
+  setStatus(id, null, e.target.value.trim()); kpis();
+});
+
+/* --- фільтри --- */
+$('vac').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  f.vac = b.dataset.v;
+  for (const x of $('vac').children) x.setAttribute('aria-pressed', x === b);
+  render();
+});
+$('kpis').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  f.band = f.band === b.dataset.k ? '' : b.dataset.k;
+  if (f.band === 'fin' || f.band === 'buh') { f.vac = f.band; for (const x of $('vac').children) x.setAttribute('aria-pressed', x.dataset.v === f.vac); }
+  if (f.band) { f.min = 0; $('min').value = 0; $('minO').textContent = 0; }
+  render();
+});
+$('sort').addEventListener('change', e => { f.sort = e.target.value; render(); });
+$('q').addEventListener('input', e => { f.q = e.target.value; render(); });
+$('min').addEventListener('input', e => { f.min = +e.target.value; $('minO').textContent = f.min; render(); });
+$('st').addEventListener('change', e => { f.st = e.target.value; render(); });
+$('per').addEventListener('change', e => { f.per = +e.target.value; render(); });
+$('norisk').addEventListener('change', e => { f.norisk = e.target.checked; render(); });
+$('showrej').addEventListener('change', e => { f.showRej = e.target.checked; render(); });
+
+/* --- завантаження й розшифрування --- */
+const KEYLS = 'hr-board-key';
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+let enc = null;
+const getEnc = async () => enc || (enc = await fetch('data.enc?t=' + Date.now(), {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }));
+async function keyFrom(pw, e) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.salt), iterations: e.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+}
+async function decryptWith(key, e) {
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.iv)}, key, b64(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function show(d) {
+  data = d;
+  document.body.classList.remove('locked');
+  const t = new Date(d.run_at).toLocaleString('uk-UA', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Kyiv'});
+  $('h1').textContent = 'Кандидати ' + (d.company || '').replace(/\s*компанія$/i, '');
+  document.title = $('h1').textContent;
+  $('meta').textContent = `${d.company} · оновлено ${t} · ${d.candidates.length} резюме переглянуто`;
+  $('src').textContent = d.sources.join('; ') + '.';
+  render();
+}
+/* збережений ключ: пароль не зберігається, лише похідний ключ (він змінюється разом із паролем) */
+(async () => {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEYLS) || 'null'); } catch (e) {}
+  if (!saved) { $('pw').focus(); return; }
+  try {
+    const e = await getEnc();
+    if (saved.salt !== e.salt) throw new Error('salt');
+    const key = await crypto.subtle.importKey('jwk', saved.jwk, {name: 'AES-GCM'}, false, ['decrypt']);
+    show(await decryptWith(key, e));
+  } catch (err) { try { localStorage.removeItem(KEYLS); } catch (e) {} $('pw').focus(); }
+})();
+$('gform').addEventListener('submit', async ev => {
+  ev.preventDefault(); $('gerr').textContent = ''; $('gbtn').disabled = true; $('gbtn').textContent = 'Перевіряю…';
+  try {
+    const e = await getEnc(), key = await keyFrom($('pw').value, e);
+    let d; try { d = await decryptWith(key, e); } catch (x) { throw new Error('pw'); }
+    if ($('rem').checked) { try { localStorage.setItem(KEYLS, JSON.stringify({salt: e.salt, jwk: await crypto.subtle.exportKey('jwk', key)})); } catch (x) {} }
+    $('pw').value = ''; show(d);
+  } catch (x) {
+    $('gerr').textContent = x.message === 'pw' ? 'Невірний пароль.' : 'Не вдалося завантажити звіт. Перевірте інтернет і спробуйте ще раз.';
+  } finally { $('gbtn').disabled = false; $('gbtn').textContent = 'Відкрити звіт'; }
+});
+$('out').addEventListener('click', () => { try { localStorage.removeItem(KEYLS); } catch (e) {} location.reload(); });
+
+fetch('sources.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(s => {
+  $('legend').innerHTML = Object.entries(s.modes).map(([k, t]) => `<span class="m ${esc(k)}">${esc(t)}</span>`).join('');
+  $('grps').innerHTML = s.groups.map(g => `<article class="grp"><h3>${esc(g.title)}</h3><p class="st">${esc(g.status)}</p><p class="kw">Ключові слова: ${esc(g.keywords)}</p><ul>${
+    g.items.map(i => `<li><a href="${href(i.url)}" target="_blank" rel="noopener">${esc(i.name)} ↗</a><br><span class="m ${esc(i.mode)}">${esc(s.modes[i.mode] || i.mode)}</span><p>${esc(i.note)}</p></li>`).join('')
+  }</ul></article>`).join('');
+}).catch(() => { $('grps').innerHTML = '<p class="empty">Не вдалося завантажити список джерел.</p>'; });
+
+}
+</script>
+</body>
+</html>
